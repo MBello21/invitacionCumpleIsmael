@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cumple de Ismael - Fiera Versatile Club</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@1,400;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --cream: #f5f0e8;
+        --dark-navy: #1a2340;
+        --red-fiera: #8b1a1a;
+        --red-bright: #c0392b;
+        --gold: #c9a84c;
+        --gold-light: #e8c97a;
+        --confetti-1: #e74c3c;
+        --confetti-2: #3498db;
+        --confetti-3: #f39c12;
+        --confetti-4: #2ecc71;
+        --confetti-5: #9b59b6;
+      }
+
+      body {
+        min-height: 100vh;
+        background-color: var(--cream);
+        font-family: 'Montserrat', sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      /* Confeti decorativo */
+      .confetti-container {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+
+      .confetti-piece {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        opacity: 0.7;
+        animation: confettiFall linear infinite;
+      }
+
+      .confetti-piece:nth-child(1)  { left: 5%;  top: -10px; background: var(--confetti-1); transform: rotate(15deg);  animation-duration: 8s;  animation-delay: 0s;   width: 6px; height: 12px; }
+      .confetti-piece:nth-child(2)  { left: 10%; top: -10px; background: var(--confetti-2); transform: rotate(45deg);  animation-duration: 9s;  animation-delay: 1s;   width: 10px; height: 6px; border-radius: 50%; }
+      .confetti-piece:nth-child(3)  { left: 18%; top: -10px; background: var(--confetti-3); transform: rotate(30deg);  animation-duration: 7s;  animation-delay: 2s;   }
+      .confetti-piece:nth-child(4)  { left: 25%; top: -10px; background: var(--confetti-4); transform: rotate(60deg);  animation-duration: 10s; animation-delay: 0.5s; width: 5px; height: 14px; }
+      .confetti-piece:nth-child(5)  { left: 32%; top: -10px; background: var(--confetti-5); transform: rotate(20deg);  animation-duration: 8.5s;animation-delay: 3s;   width: 9px; height: 5px; border-radius: 50%; }
+      .confetti-piece:nth-child(6)  { left: 40%; top: -10px; background: var(--confetti-1); transform: rotate(80deg);  animation-duration: 7.5s;animation-delay: 1.5s; }
+      .confetti-piece:nth-child(7)  { left: 48%; top: -10px; background: var(--confetti-2); transform: rotate(10deg);  animation-duration: 9.5s;animation-delay: 4s;   width: 7px; height: 13px; }
+      .confetti-piece:nth-child(8)  { left: 55%; top: -10px; background: var(--confetti-3); transform: rotate(55deg);  animation-duration: 8s;  animation-delay: 2.5s; width: 11px; height: 5px; border-radius: 50%; }
+      .confetti-piece:nth-child(9)  { left: 63%; top: -10px; background: var(--confetti-4); transform: rotate(35deg);  animation-duration: 7s;  animation-delay: 0.8s; }
+      .confetti-piece:nth-child(10) { left: 70%; top: -10px; background: var(--confetti-5); transform: rotate(70deg);  animation-duration: 9s;  animation-delay: 3.5s; width: 6px; height: 11px; }
+      .confetti-piece:nth-child(11) { left: 78%; top: -10px; background: var(--confetti-1); transform: rotate(25deg);  animation-duration: 8.5s;animation-delay: 1.2s; width: 8px; height: 4px; border-radius: 50%; }
+      .confetti-piece:nth-child(12) { left: 85%; top: -10px; background: var(--confetti-2); transform: rotate(50deg);  animation-duration: 7.5s;animation-delay: 4.5s; }
+      .confetti-piece:nth-child(13) { left: 92%; top: -10px; background: var(--confetti-3); transform: rotate(40deg);  animation-duration: 10s; animation-delay: 2s;   width: 9px; height: 15px; }
+      .confetti-piece:nth-child(14) { left: 15%; top: -10px; background: var(--confetti-5); transform: rotate(65deg);  animation-duration: 8s;  animation-delay: 5s;   width: 7px; height: 5px; border-radius: 50%; }
+      .confetti-piece:nth-child(15) { left: 58%; top: -10px; background: var(--confetti-4); transform: rotate(15deg);  animation-duration: 9s;  animation-delay: 3.8s; }
+      .confetti-piece:nth-child(16) { left: 3%;  top: -10px; background: var(--confetti-2); transform: rotate(88deg);  animation-duration: 7s;  animation-delay: 1.8s; width: 5px; height: 12px; }
+      .confetti-piece:nth-child(17) { left: 44%; top: -10px; background: var(--confetti-1); transform: rotate(22deg);  animation-duration: 8.5s;animation-delay: 0.3s; width: 10px; height: 6px; border-radius: 50%; }
+      .confetti-piece:nth-child(18) { left: 97%; top: -10px; background: var(--confetti-3); transform: rotate(77deg);  animation-duration: 9.5s;animation-delay: 2.7s; }
+
+      @keyframes confettiFall {
+        0%   { transform: translateY(0) rotate(0deg);   opacity: 0.8; }
+        100% { transform: translateY(110vh) rotate(720deg); opacity: 0.2; }
+      }
+
+      /* Globos SVG en esquinas */
+      .balloons-wrap {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .balloon {
+        position: absolute;
+        animation: balloonFloat 4s ease-in-out infinite alternate;
+      }
+
+      .balloon-tl { top: 5%; left: 0px; animation-delay: 0s; }
+      .balloon-tr { top: 5%; right: 0px; animation-delay: 1s; }
+      .balloon-bl { bottom: 10%; left: 0px; animation-delay: 0.5s; }
+      .balloon-br { bottom: 5%; right: 0px; animation-delay: 1.5s; }
+
+      @keyframes balloonFloat {
+        0%   { transform: translateY(0) rotate(-3deg); }
+        100% { transform: translateY(-20px) rotate(3deg); }
+      }
+
+      /* Contenedor principal */
+      .invitation-wrapper {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 520px;
+        text-align: center;
+      }
+
+      /* Diamante top */
+      .top-diamond {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: var(--dark-navy);
+        transform: rotate(45deg);
+        margin-bottom: 18px;
+        opacity: 0.6;
+      }
+
+      /* Subtítulo "CUMPLE DE" */
+      .cumple-label {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 700;
+        font-size: clamp(1rem, 3vw, 1.35rem);
+        letter-spacing: 0.25em;
+        color: var(--dark-navy);
+        text-transform: uppercase;
+        margin-bottom: 0px;
+        animation: fadeInDown 0.8s ease both;
+      }
+
+      /* Nombre principal ISMAEL */
+      .main-name {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: clamp(5rem, 22vw, 9rem);
+        color: var(--dark-navy);
+        line-height: 0.9;
+        letter-spacing: 0.02em;
+        text-shadow:
+          4px 4px 0px rgba(26,35,64,0.15),
+          8px 8px 0px rgba(26,35,64,0.08);
+        animation: fadeInUp 0.9s 0.2s ease both;
+        margin-bottom: 10px;
+      }
+
+      /* Línea de separador */
+      .sep-line {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        margin: 0 auto 30px;
+        max-width: 380px;
+      }
+      .cartel-container{
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-width: 100%;
+      }
+
+      .sep-line::before, .sep-line::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba(26,35,64,0.2);
+      }
+
+      .sep-icon {
+        color: var(--dark-navy);
+        opacity: 0.3;
+        font-size: 0.85rem;
+      }
+
+      /* Imagen de tarta — placeholder SVG de tarta con vela */
+      .cake-section {
+        margin: 0 auto 30px;
+        position: relative;
+        display: inline-block;
+      }
+
+      .cake-svg-wrap {
+        width: 350px;
+        height: 350px;
+        margin: 0 auto;
+        filter: drop-shadow(0 12px 30px rgba(0,0,0,0.15));
+        animation: fadeIn 1s 0.4s ease both;
+      }
+
+      /* Detalles del evento */
+      .event-info-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        margin: 0 auto 32px;
+        max-width: 420px;
+        border-top: 1px solid rgba(26,35,64,0.15);
+        border-bottom: 1px solid rgba(26,35,64,0.15);
+        padding: 20px 0;
+        animation: fadeIn 1s 0.6s ease both;
+      }
+
+      .info-item {
+        flex: 1;
+        text-align: center;
+        position: relative;
+      }
+
+      .info-item + .info-item::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 10%;
+        height: 80%;
+        width: 1px;
+        background: rgba(26,35,64,0.18);
+      }
+
+      .info-icon {
+        display: block;
+        font-size: 1rem;
+        color: var(--dark-navy);
+        opacity: 0.5;
+        margin-bottom: 6px;
+      }
+
+      .info-label {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 800;
+        font-size: clamp(0.85rem, 2.5vw, 1rem);
+        color: var(--dark-navy);
+        letter-spacing: 0.02em;
+      }
+
+      /* PRE-feria block */
+      .preferia-block {
+        margin-bottom: 35px;
+        animation: fadeIn 1s 0.7s ease both;
+      }
+
+      .a-continuacion {
+        font-family: 'Montserrat', sans-serif;
+        font-style: italic;
+        font-weight: 400;
+        font-size: 0.85rem;
+        color: var(--dark-navy);
+        opacity: 0.6;
+        letter-spacing: 0.05em;
+        margin-bottom: 10px;
+      }
+
+      .preferia-logo {
+        display: inline-block;
+        line-height: 1;
+      }
+
+      .preferia-text {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 900;
+        font-size: clamp(1.6rem, 5vw, 2.4rem);
+        color: var(--red-fiera);
+        letter-spacing: -0.01em;
+      }
+
+      .preferia-text .pre {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 900;
+      }
+
+      .preferia-text .feria-italic {
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+        font-weight: 400;
+        font-size: 1.1em;
+      }
+
+      .preferia-sub {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 600;
+        font-size: 0.55rem;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--dark-navy);
+        opacity: 0.55;
+        margin-top: 6px;
+      }
+
+      /* Logo FIERA abajo */
+      .fiera-footer-logo {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 40px;
+        animation: fadeIn 1s 0.8s ease both;
+      }
+
+      .fiera-lion-wrap {
+        width: 52px;
+        height: 52px;
+        background: var(--red-fiera);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .fiera-brand {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 900;
+        font-size: 1.4rem;
+        letter-spacing: 0.2em;
+        color: var(--red-fiera);
+        text-transform: uppercase;
+      }
+
+      .fiera-brand-sub {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 600;
+        font-size: 0.5rem;
+        letter-spacing: 0.45em;
+        text-transform: uppercase;
+        color: var(--dark-navy);
+        opacity: 0.4;
+      }
+
+      /* Divisor formulario */
+      .form-divider {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 28px;
+        margin-top: 10px;
+      }
+
+      .form-divider::before, .form-divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba(26,35,64,0.15);
+      }
+
+      .form-divider-text {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 800;
+        font-size: 0.65rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--dark-navy);
+        opacity: 0.5;
+      }
+
+      /* Formulario */
+      .form-section {
+        text-align: left;
+        background: rgba(255,255,255,0.6);
+        border: 1px solid rgba(26,35,64,0.1);
+        border-radius: 4px;
+        padding: 32px 28px;
+        margin-bottom: 30px;
+        animation: fadeIn 1s 0.9s ease both;
+      }
+
+      @media (max-width: 480px) {
+        .form-section { padding: 24px 18px; }
+      }
+
+      .section-title {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 900;
+        font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+        color: var(--dark-navy);
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        margin-bottom: 22px;
+        text-align: center;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      @media (max-width: 480px) {
+        .form-row { grid-template-columns: 1fr; }
+      }
+
+      .form-group { margin-bottom: 14px; }
+
+      label {
+        display: block;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 0.65rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: var(--dark-navy);
+        opacity: 0.6;
+        margin-bottom: 6px;
+      }
+
+      input, select, textarea {
+        width: 100%;
+        background: rgba(255,255,255,0.8);
+        border: 1px solid rgba(26,35,64,0.2);
+        color: var(--dark-navy);
+        font-family: 'Montserrat', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 500;
+        padding: 10px 13px;
+        outline: none;
+        transition: border-color 0.3s, box-shadow 0.3s;
+        border-radius: 3px;
+        -webkit-appearance: none;
+      }
+
+      input::placeholder, textarea::placeholder {
+        color: rgba(26,35,64,0.25);
+      }
+
+      input:focus, select:focus, textarea:focus {
+        border-color: rgba(26,35,64,0.5);
+        box-shadow: 0 0 0 3px rgba(26,35,64,0.06);
+      }
+
+      select option {
+        background: #fff;
+        color: var(--dark-navy);
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 70px;
+      }
+
+      .custom-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        cursor: pointer;
+        margin-bottom: 22px;
+      }
+
+      .custom-checkbox input { display: none; }
+
+      .checkbox-box {
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(26,35,64,0.3);
+        background: rgba(255,255,255,0.8);
+        flex-shrink: 0;
+        border-radius: 3px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+      }
+
+      .custom-checkbox input:checked + .checkbox-box {
+        background: var(--dark-navy);
+        border-color: var(--dark-navy);
+      }
+
+      .checkbox-box i { display: none; color: #fff; font-size: 0.8rem; }
+      .custom-checkbox input:checked + .checkbox-box i { display: block; }
+
+      .checkbox-text {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--dark-navy);
+        opacity: 0.75;
+      }
+
+      .submit-btn {
+        display: block;
+        width: 100%;
+        padding: 15px 40px;
+        background: var(--dark-navy);
+        border: none;
+        color: #fff;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        cursor: pointer;
+        border-radius: 3px;
+        transition: all 0.3s ease;
+      }
+
+      .submit-btn:hover {
+        background: #2a3560;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(26,35,64,0.25);
+      }
+
+      /* Contacto */
+      .contact-footer {
+        text-align: center;
+        margin-top: 10px;
+        margin-bottom: 20px;
+        animation: fadeIn 1s 1s ease both;
+      }
+
+      .contact-footer p {
+        font-family: 'Montserrat', sans-serif;
+        font-style: italic;
+        color: var(--dark-navy);
+        opacity: 0.45;
+        font-size: 0.8rem;
+        margin-bottom: 5px;
+      }
+
+      .contact-footer a {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 700;
+        color: var(--red-fiera);
+        text-decoration: none;
+        font-size: 0.85rem;
+        letter-spacing: 0.08em;
+        transition: opacity 0.3s;
+      }
+
+      .contact-footer a:hover { opacity: 0.7; }
+
+      /* Modal */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(245,240,232,0.95);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s;
+      }
+
+      .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+      .modal-box {
+        background: #fff;
+        border: 1px solid rgba(26,35,64,0.12);
+        border-radius: 6px;
+        padding: 50px 40px;
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+      }
+
+      .modal-icon {
+        width: 60px;
+        height: 60px;
+        background: var(--dark-navy);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 22px;
+      }
+
+      .modal-icon i { font-size: 1.4rem; color: #fff; }
+
+      .modal-title {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 2.2rem;
+        color: var(--dark-navy);
+        letter-spacing: 0.05em;
+        margin-bottom: 12px;
+      }
+
+      .modal-text {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 500;
+        color: var(--dark-navy);
+        opacity: 0.65;
+        margin-bottom: 28px;
+        font-size: 0.95rem;
+        line-height: 1.7;
+      }
+
+      .modal-close {
+        background: var(--dark-navy);
+        border: none;
+        color: #fff;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        padding: 12px 30px;
+        cursor: pointer;
+        border-radius: 3px;
+        transition: all 0.3s;
+      }
+
+      .modal-close:hover { background: #2a3560; }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-12px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(18px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+    </style>
+  </head>
+
+  <body style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+
+    <!-- Confeti -->
+    <div class="confetti-container">
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+      <div class="confetti-piece"></div>
+    </div>
+
+    <!-- Globos SVG en esquinas -->
+    <div class="balloons-wrap">
+      <!-- Globo azul-verde arriba izq -->
+      <svg class="balloon balloon-tl" width="90" height="130" viewBox="0 0 90 130">
+        <ellipse cx="45" cy="50" rx="38" ry="48" fill="#3aafb5" opacity="0.85"/>
+        <ellipse cx="35" cy="35" rx="10" ry="8" fill="rgba(255,255,255,0.25)"/>
+        <path d="M45 98 Q48 112 43 128" stroke="#888" stroke-width="1.5" fill="none"/>
+      </svg>
+      <!-- Globo naranja arriba der -->
+      <svg class="balloon balloon-tr" width="85" height="120" viewBox="0 0 85 120">
+        <ellipse cx="42" cy="46" rx="36" ry="44" fill="#e04050" opacity="0.85"/>
+        <ellipse cx="32" cy="33" rx="9" ry="7" fill="rgba(255,255,255,0.25)"/>
+        <path d="M42 90 Q45 104 40 118" stroke="#888" stroke-width="1.5" fill="none"/>
+    </svg>
+      <svg class="balloon balloon-br" width="90" height="130" viewBox="0 0 90 130">
+       <ellipse cx="45" cy="50" rx="38" ry="48" fill="#3aafb5" opacity="0.85"/>
+       <ellipse cx="35" cy="35" rx="10" ry="8" fill="rgba(255,255,255,0.25)"/>
+       <path d="M45 98 Q48 112 43 128" stroke="#888" stroke-width="1.5" fill="none"/>
+     </svg>
+      <!-- Globo rojo abajo der -->
+      <svg class="balloon balloon-bl" width="85" height="120" viewBox="0 0 85 120">
+        <ellipse cx="42" cy="46" rx="36" ry="44" fill="#e04050" opacity="0.85"/>
+        <ellipse cx="32" cy="33" rx="9" ry="7" fill="rgba(255,255,255,0.25)"/>
+        <path d="M42 90 Q45 104 40 118" stroke="#888" stroke-width="1.5" fill="none"/>
+      </svg>
+    </div>
+
+    <div class="invitation-wrapper">
+
+      <!-- Diamante top -->
+      <div style="text-align:center; margin-bottom: 16px; animation: fadeInDown 0.6s ease both;">
+        <div class="top-diamond"></div>
+      </div>
+
+      <!-- CUMPLE DE -->
+      <p class="cumple-label">Cumple de</p>
+
+      <!-- ISMAEL -->
+      <h1 class="main-name">Ismael</h1>
+
+      <!-- Tarta SVG ilustrativa -->
+      <div class="cake-section">
+        <svg class="cake-svg-wrap" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+          <!-- sprinkles scattered -->
+          <rect x="55" y="165" width="8" height="3" rx="1.5" fill="#e74c3c" transform="rotate(-20 55 165)"/>
+          <rect x="150" y="170" width="7" height="3" rx="1.5" fill="#3498db" transform="rotate(15 150 170)"/>
+          <rect x="75" y="175" width="6" height="3" rx="1.5" fill="#f39c12" transform="rotate(30 75 175)"/>
+          <rect x="135" y="160" width="8" height="3" rx="1.5" fill="#2ecc71" transform="rotate(-10 135 160)"/>
+          <rect x="95" y="178" width="7" height="3" rx="1.5" fill="#9b59b6" transform="rotate(25 95 178)"/>
+          <rect x="115" y="172" width="6" height="3" rx="1.5" fill="#e74c3c" transform="rotate(-35 115 172)"/>
+          <rect x="60" y="185" width="5" height="2" rx="1" fill="#3498db" transform="rotate(10 60 185)"/>
+          <rect x="155" y="182" width="7" height="3" rx="1.5" fill="#f39c12" transform="rotate(-20 155 182)"/>
+          <rect x="100" y="190" width="6" height="2" rx="1" fill="#e74c3c" transform="rotate(40 100 190)"/>
+          <rect x="130" y="188" width="5" height="3" rx="1.5" fill="#9b59b6" transform="rotate(-15 130 188)"/>
+          <rect x="80" y="168" width="7" height="3" rx="1.5" fill="#2ecc71" transform="rotate(5 80 168)"/>
+
+          <!-- Plato -->
+          <ellipse cx="110" cy="197" rx="72" ry="10" fill="#e8e0d0" opacity="0.9"/>
+          <ellipse cx="110" cy="195" rx="65" ry="8" fill="#f0ece3"/>
+
+          <!-- Cuerpo tarta — capa base -->
+          <rect x="44" y="145" width="132" height="50" rx="4" fill="#f5e6c0"/>
+          <!-- sprinkles en cuerpo -->
+          <rect x="52" y="152" width="7" height="3" rx="1.5" fill="#e74c3c" transform="rotate(-20 52 152)"/>
+          <rect x="70" y="158" width="6" height="3" rx="1.5" fill="#3498db" transform="rotate(15 70 158)"/>
+          <rect x="90" y="150" width="8" height="3" rx="1.5" fill="#f39c12" transform="rotate(30 90 150)"/>
+          <rect x="110" y="155" width="6" height="3" rx="1.5" fill="#2ecc71" transform="rotate(-10 110 155)"/>
+          <rect x="130" y="149" width="7" height="3" rx="1.5" fill="#9b59b6" transform="rotate(20 130 149)"/>
+          <rect x="148" y="156" width="6" height="3" rx="1.5" fill="#e74c3c" transform="rotate(-25 148 156)"/>
+          <rect x="160" y="148" width="5" height="2" rx="1" fill="#3498db" transform="rotate(8 160 148)"/>
+          <rect x="58" y="165" width="7" height="3" rx="1.5" fill="#f39c12" transform="rotate(-5 58 165)"/>
+          <rect x="120" y="162" width="8" height="3" rx="1.5" fill="#e74c3c" transform="rotate(35 120 162)"/>
+          <rect x="140" y="168" width="6" height="3" rx="1.5" fill="#2ecc71" transform="rotate(-18 140 168)"/>
+          <rect x="100" y="170" width="5" height="2" rx="1" fill="#9b59b6" transform="rotate(12 100 170)"/>
+          <rect x="168" y="164" width="7" height="3" rx="1.5" fill="#f39c12" transform="rotate(-30 168 164)"/>
+
+          <!-- Crema superior — frosting blobs -->
+          <ellipse cx="55"  cy="145" rx="13" ry="10" fill="#fffef5"/>
+          <ellipse cx="78"  cy="143" rx="12" ry="10" fill="#fffef5"/>
+          <ellipse cx="101" cy="144" rx="12" ry="10" fill="#fffef5"/>
+          <ellipse cx="124" cy="143" rx="12" ry="10" fill="#fffef5"/>
+          <ellipse cx="147" cy="144" rx="12" ry="10" fill="#fffef5"/>
+          <ellipse cx="167" cy="145" rx="11" ry="10" fill="#fffef5"/>
+
+          <!-- Vela rayada -->
+          <!-- Cuerpo vela -->
+          <rect x="106" y="95" width="8" height="45" rx="4" fill="#fff"/>
+          <!-- Rayas azules -->
+          <rect x="106" y="97"  width="8" height="6" rx="1" fill="#5bc8f5" opacity="0.8"/>
+          <rect x="106" y="109" width="8" height="6" rx="1" fill="#5bc8f5" opacity="0.8"/>
+          <rect x="106" y="121" width="8" height="6" rx="1" fill="#5bc8f5" opacity="0.8"/>
+          <rect x="106" y="133" width="8" height="6" rx="1" fill="#5bc8f5" opacity="0.8"/>
+          <!-- Pabilo -->
+          <rect x="109.5" y="85" width="1" height="12" rx="0.5" fill="#555"/>
+          <!-- Llama -->
+          <ellipse cx="110" cy="82" rx="5" ry="8" fill="#f0a500" opacity="0.9"/>
+          <ellipse cx="110" cy="83" rx="3" ry="5" fill="#fff176" opacity="0.9"/>
+          <ellipse cx="110" cy="84" rx="1.5" ry="2.5" fill="#fff" opacity="0.8"/>
+          <!-- Brillo llama -->
+          <ellipse cx="110" cy="82" rx="12" ry="14" fill="#f0a500" opacity="0.12"/>
+        </svg>
+      </div>
+
+      <!-- Detalles evento -->
+      <div class="event-info-bar">
+        <div class="info-item">
+          <i class="ri-calendar-line info-icon"></i>
+          <span class="info-label">1 de Mayo</span>
+        </div>
+        <div class="info-item">
+          <i class="ri-time-line info-icon"></i>
+          <span class="info-label">14:00H</span>
+        </div>
+        <div class="info-item">
+          <i class="ri-map-pin-line info-icon"></i>
+          <span class="info-label">Fiera</span>
+        </div>
+      </div>
+
+      <!-- A continuación... PRE-feria -->
+      <div class="preferia-block">
+        <p class="a-continuacion">A continuación...</p>
+        <div class="preferia-logo">
+          <div class="preferia-text">
+            <span class="pre">PRE</span><span class="feria-italic">feria</span>
+            <span style="font-size:0.65em; font-weight:700; font-family:'Montserrat',sans-serif;"> de FIERA</span>
+          </div>
+        </div>
+        <p class="preferia-sub">Que los invitados podrán disfrutar</p>
+      </div>
+
+      <!-- Logo Fiera -->
+      <div class="fiera-footer-logo">
+        <div class="fiera-lion-wrap">
+          <img src="./src/logo.png" alt="logo" style="width: 80px; height: 80px;">
+        </div>
+
+        <span class="fiera-brand">Fiera</span>
+        <span class="fiera-brand-sub">Versatile Club</span>
+      </div>
+
+      <div class="cartel-container" style="width: 200px; height: 350px;">
+        <img class="cartel-img" src="./src/cartel.jpeg" alt="cartel" style="width: 200px; height: 350px;" >
+      </div>
+
+      <!-- Formulario -->
+      <div class="form-divider">
+        <span class="form-divider-text">Confirma tu Asistencia</span>
+      </div>
+
+      <div class="form-section">
+        <h2 class="section-title">Confirmaciónr</h2>
+
+        <form id="rsvp-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="nombre">Nombre completo</label>
+              <input type="text" id="nombre" name="nombre" required placeholder="Tu nombre"/>
+            </div>
+            <div class="form-group">
+              <label for="telefono">Teléfono</label>
+              <input type="tel" id="telefono" name="telefono" required placeholder="600 000 000"/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Correo electrónico</label>
+            <input type="email" id="email" name="email" required placeholder="tu@email.com"/>
+          </div>
+
+          <div class="form-group">
+            <label for="acompanantes">Número de acompañantes</label>
+            <select id="acompanantes" name="acompanantes">
+              <option value="1">Solo yo asistiré</option>
+              <option value="2">1 acompañante</option>
+              <option value="3">2 acompañantes</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="mensaje">Mensaje o comentarios (opcional)</label>
+            <textarea id="mensaje" name="mensaje" placeholder="Alergias, necesidades especiales…"></textarea>
+          </div>
+
+          <label class="custom-checkbox">
+            <input type="checkbox" id="asistencia" name="asistencia" required/>
+            <div class="checkbox-box"><i class="ri-check-line"></i></div>
+            <span class="checkbox-text">Confirmo mi asistencia al cumple de Ismael</span>
+          </label>
+
+          <button type="submit" class="submit-btn">Confirmar Asistencia</button>
+        </form>
+      </div>
+
+      <!-- Contacto -->
+      <div class="contact-footer">
+        <p>¿Preguntas? Contáctanos:</p>
+        <a href="https://wa.me/637659899">637 65 98 99</a>
+      </div>
+
+    </div>
+
+    <!-- Modal confirmación -->
+    <div class="modal-overlay" id="confirm-modal">
+      <div class="modal-box">
+        <div class="modal-icon">
+          <i class="ri-check-line"></i>
+        </div>
+        <h3 class="modal-title">¡Gracias!</h3>
+        <p class="modal-text">
+          Hemos recibido tu confirmación.<br/>¡Nos vemos el 1 de Mayo en Fiera!
+        </p>
+        <button class="modal-close" id="close-confirm-modal">Cerrar</button>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const { createClient } = window.supabase;
+        const supabaseUrl = "https://nblktthajkrfgvybpgwe.supabase.co";
+        const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ibGt0dGhhamtyZmd2eWJwZ3dlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4ODU0MjAsImV4cCI6MjA5MjQ2MTQyMH0.kQmy6hTvLvdr0cAwh3bP7xlKbEXNRT_E2IsoDrN8C_w";
+        const supabase = createClient(supabaseUrl, supabaseKey);
+
+        const form = document.getElementById("rsvp-form");
+        const modal = document.getElementById("confirm-modal");
+        const closeModal = document.getElementById("close-confirm-modal");
+        const submitBtn = form.querySelector(".submit-btn");
+        let formEnviado = false;
+
+        closeModal.addEventListener("click", function () {
+          modal.classList.remove("active");
+        });
+
+        form.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          if (formEnviado) return;
+          formEnviado = true;
+          submitBtn.textContent = "Enviando...";
+          submitBtn.disabled = true;
+
+          const formData = {
+            nombre: document.getElementById("nombre").value.trim(),
+            telefono: document.getElementById("telefono").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            acompanantes: document.getElementById("acompanantes").value,
+            mensaje: document.getElementById("mensaje").value.trim(),
+            asistencia: document.getElementById("asistencia").checked,
+            created_at: new Date().toISOString(),
+          };
+
+          try {
+            const { data, error } = await supabase.from("confirmaciones").insert([formData]);
+            if (error) throw error;
+            modal.classList.add("active");
+            form.reset();
+            document.querySelectorAll('.custom-checkbox input[type="checkbox"]').forEach((cb) => {
+              const icon = cb.nextElementSibling?.querySelector("i");
+              if (icon) icon.style.display = "none";
+            });
+            setTimeout(() => { formEnviado = false; }, 3000);
+          } catch (error) {
+            console.error("Error Supabase:", error);
+            alert("Error al enviar la confirmación: " + error.message);
+            formEnviado = false;
+          } finally {
+            submitBtn.textContent = "Confirmar Asistencia";
+            submitBtn.disabled = false;
+          }
+        });
+
+        document.querySelectorAll('.custom-checkbox input[type="checkbox"]').forEach((checkbox) => {
+          checkbox.addEventListener("change", function () {
+            const icon = this.nextElementSibling?.querySelector("i");
+            if (icon) icon.style.display = this.checked ? "block" : "none";
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin — Fiera Versatile Club</title>
+<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@1,400&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#F5F0E8;
+  --cream-dark:#EDE7D9;
+  --white:#FFFFFF;
+  --navy:#1A2340;
+  --navy-mid:#2a3560;
+  --navy-light:#3d4f82;
+  --red:#8B1A1A;
+  --red-dark:#5A0000;
+  --red-light:#FFF0EE;
+  --gold:#C9A84C;
+  --gold-light:#E8C97A;
+  --gold-bg:#FBF6E8;
+  --text:#1A2340;
+  --text-mid:#4a5070;
+  --text-soft:#8890aa;
+  --border:#DDD5C5;
+  --border-dk:#C5B99A;
+  --green:#166534;
+  --green-bg:#DCFCE7;
+  --amber:#92400E;
+  --amber-bg:#FEF3C7;
+  --blue:#1D4ED8;
+  --blue-bg:#EFF6FF;
+  --shadow:0 1px 4px rgba(26,35,64,.08);
+  --shadow-md:0 4px 16px rgba(26,35,64,.12);
+}
+body{background:var(--cream);font-family:'Montserrat',sans-serif;color:var(--text);font-size:14px;line-height:1.5}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:var(--navy);
+  height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 12px rgba(26,35,64,.25);
+  border-bottom:3px solid var(--gold);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{
+  width:36px;height:36px;
+  background:var(--red);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--gold);
+}
+.brand-icon i{color:var(--gold-light);font-size:1rem}
+.brand-name{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--gold-light);letter-spacing:.12em}
+.brand-sub{font-size:.58rem;color:rgba(232,201,122,.55);letter-spacing:.15em;text-transform:uppercase;margin-top:-2px}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.topbar-date{font-family:'Montserrat',sans-serif;font-size:.65rem;font-weight:600;color:rgba(232,201,122,.6);letter-spacing:.1em;text-transform:uppercase;margin-right:4px}
+.tbtn{
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(232,201,122,.2);
+  border-radius:6px;padding:6px 12px;
+  color:rgba(232,201,122,.7);font-size:.72rem;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;gap:5px;
+  transition:all .2s;font-family:'Montserrat',sans-serif;letter-spacing:.04em;
+}
+.tbtn:hover{background:rgba(255,255,255,.14);color:var(--gold-light);border-color:rgba(232,201,122,.45)}
+
+/* ── LAYOUT ── */
+.main{max-width:1320px;margin:0 auto;padding:28px 22px 60px}
+
+/* ── STATS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.stats-grid{grid-template-columns:1fr 1fr;gap:10px}}
+
+.stat-card{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:18px 20px;
+  box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:14px;
+  transition:box-shadow .2s,transform .2s;
+  border-top:3px solid transparent;
+}
+.stat-card:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.stat-card.c-navy{border-top-color:var(--navy)}
+.stat-card.c-green{border-top-color:#16a34a}
+.stat-card.c-gold{border-top-color:var(--gold)}
+.stat-card.c-red{border-top-color:var(--red)}
+.stat-ico{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
+.ico-navy{background:rgba(26,35,64,.08);color:var(--navy)}
+.ico-green{background:var(--green-bg);color:var(--green)}
+.ico-gold{background:var(--gold-bg);color:var(--gold)}
+.ico-red{background:var(--red-light);color:var(--red)}
+.stat-lbl{font-size:.62rem;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;color:var(--text);line-height:1;letter-spacing:.02em}
+
+/* ── PANEL ── */
+.panel{background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+.panel-hd{
+  padding:14px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  background:var(--white);
+}
+.panel-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.35rem;letter-spacing:.06em;
+  color:var(--navy);flex:1;min-width:140px;
+}
+
+/* ── SEARCH ── */
+.sw{position:relative;min-width:200px}
+.sw i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-soft);pointer-events:none;font-size:.9rem}
+.search-inp{
+  height:36px;border:1px solid var(--border-dk);border-radius:7px;
+  padding:0 10px 0 33px;font-size:.83rem;font-weight:500;
+  font-family:'Montserrat',sans-serif;color:var(--text);
+  background:var(--cream);outline:none;width:100%;
+  transition:border-color .2s,box-shadow .2s;
+}
+.search-inp:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(26,35,64,.07);background:var(--white)}
+
+/* ── BOTONES ── */
+.btn{
+  height:36px;padding:0 14px;border-radius:7px;font-size:.75rem;font-weight:700;
+  font-family:'Montserrat',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--border-dk);background:var(--white);color:var(--text-mid);
+  transition:all .15s;white-space:nowrap;letter-spacing:.03em;text-transform:uppercase;
+}
+.btn:hover{background:var(--cream-dark);border-color:var(--border-dk);color:var(--text)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-mid);border-color:var(--navy-mid);color:#fff}
+.btn-gold{background:var(--gold-bg);border-color:var(--gold);color:#7a5a00}
+.btn-gold:hover{background:#f0e4b0}
+.btn-danger{background:#FEF2F2;border-color:#FCA5A5;color:#DC2626}
+.btn-danger:hover{background:#FEE2E2}
+.btn-green{background:var(--green-bg);border-color:#86efac;color:var(--green)}
+.btn-green:hover{background:#bbf7d0}
+.btn-blue{background:var(--blue-bg);border-color:#93c5fd;color:var(--blue)}
+.btn-blue:hover{background:#dbeafe}
+.btn-red{background:var(--red-light);border-color:rgba(139,26,26,.3);color:var(--red)}
+.btn-red:hover{background:#ffe0de}
+
+/* ── FILTER BAR ── */
+.filter-bar{display:none;padding:14px 20px;background:var(--cream);border-bottom:1px solid var(--border);flex-wrap:wrap;gap:12px;align-items:flex-end}
+.filter-bar.open{display:flex}
+.fgrp{display:flex;flex-direction:column;gap:4px}
+.flabel{font-size:.62rem;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:.1em}
+.finput{height:34px;border:1px solid var(--border-dk);border-radius:7px;padding:0 10px;font-size:.83rem;font-weight:500;font-family:'Montserrat',sans-serif;color:var(--text);background:var(--white);outline:none;transition:border-color .2s}
+.finput:focus{border-color:var(--navy)}
+
+/* ── TABLA ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+thead tr{background:var(--cream);border-bottom:2px solid var(--border)}
+th{
+  padding:10px 16px;text-align:left;
+  font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--text-soft);cursor:pointer;white-space:nowrap;user-select:none;
+  transition:color .15s;
+}
+th:hover{color:var(--navy)}
+th .thi{display:flex;align-items:center;gap:4px}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#FAFAF5}
+td{padding:12px 16px;font-size:.84rem;color:var(--text);vertical-align:middle}
+.td-name{font-weight:700;color:var(--navy)}
+.td-soft{color:var(--text-mid);font-weight:500}
+.td-dim{color:var(--text-soft);font-size:.78rem;white-space:nowrap}
+.tstate{padding:40px 20px;text-align:center;color:var(--text-soft);font-size:.88rem}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700;letter-spacing:.03em}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.badge-ok{background:var(--green-bg);color:var(--green)}
+.badge-ok::before{background:var(--green)}
+.badge-pend{background:var(--amber-bg);color:var(--amber)}
+.badge-pend::before{background:var(--amber)}
+
+/* ── TOGGLE ── */
+.tog{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 12px;
+  border-radius:20px;font-size:.7rem;font-weight:700;border:none;cursor:pointer;
+  transition:all .2s;font-family:'Montserrat',sans-serif;letter-spacing:.03em;
+}
+.tog.ok{background:var(--green-bg);color:var(--green)}
+.tog.ok:hover{background:#bbf7d0;transform:scale(1.03)}
+.tog.pend{background:var(--amber-bg);color:var(--amber)}
+.tog.pend:hover{background:#fde68a;transform:scale(1.03)}
+
+/* ── BOTONES ACCIÓN ── */
+.acts{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.actb{
+  width:28px;height:28px;border-radius:6px;border:1px solid var(--border);
+  background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  color:var(--text-soft);font-size:.85rem;transition:all .15s;position:relative;
+}
+.actb:hover{background:var(--cream-dark);border-color:var(--border-dk);color:var(--text)}
+.actb.del:hover{background:#FEF2F2;border-color:#FCA5A5;color:#DC2626}
+.actb.wa:hover{background:#dcfce7;border-color:#86efac;color:#166534}
+.actb.em:hover{background:var(--blue-bg);border-color:#93c5fd;color:var(--blue)}
+.actb.cp:hover{background:var(--gold-bg);border-color:var(--gold);color:#7a5a00}
+.actb[title]:hover::after{
+  content:attr(title);position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);
+  background:var(--navy);color:#fff;font-size:.62rem;font-weight:600;padding:3px 7px;border-radius:4px;
+  white-space:nowrap;pointer-events:none;z-index:10;letter-spacing:.03em;
+}
+
+/* ── PAGINACIÓN ── */
+.pag-wrap{
+  padding:14px 20px;border-top:1px solid var(--border);
+  background:var(--cream);display:flex;flex-wrap:wrap;
+  align-items:center;justify-content:space-between;gap:10px;
+}
+.pag-info{font-size:.72rem;font-weight:600;color:var(--text-soft)}
+.pag-nav{display:flex;gap:3px}
+.pagb{
+  width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--border-dk);border-radius:6px;background:var(--white);
+  color:var(--text-mid);font-size:.75rem;font-weight:600;cursor:pointer;
+  transition:all .15s;font-family:'Montserrat',sans-serif;
+}
+.pagb:hover{background:var(--cream-dark);border-color:var(--navy);color:var(--navy)}
+.pagb.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.pagb:disabled{opacity:.3;cursor:not-allowed;pointer-events:none}
+
+/* ── MOBILE CARDS ── */
+.mob-cards{display:none;padding:10px}
+@media(max-width:700px){.dt-table{display:none}.mob-cards{display:block}}
+.mc{border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;background:var(--white);border-left:3px solid var(--navy)}
+.mc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:8px}
+.mc-name{font-weight:700;font-size:.9rem;color:var(--navy)}
+.mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-bottom:8px}
+.mc-k{font-size:.6rem;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px}
+.mc-v{font-size:.8rem;color:var(--text-mid);font-weight:500}
+.mc-msg{font-size:.78rem;color:var(--text-mid);background:var(--cream);border-radius:6px;padding:7px 9px;border-left:3px solid var(--gold);margin-bottom:8px}
+.mc-acts{display:flex;justify-content:flex-end;gap:5px;border-top:1px solid var(--border);padding-top:9px;flex-wrap:wrap}
+
+/* ── MODALES ── */
+.overlay{
+  position:fixed;inset:0;background:rgba(26,35,64,.55);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.overlay.active{opacity:1;pointer-events:all}
+.mbox{
+  background:var(--white);border-radius:12px;width:100%;max-width:500px;
+  box-shadow:0 24px 70px rgba(26,35,64,.22);overflow:hidden;
+}
+.mbox-sm{max-width:420px}
+.mbox-lg{max-width:680px}
+.mhd{
+  padding:15px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--navy);
+  border-bottom:3px solid var(--gold);
+}
+.mtitle{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--gold-light);letter-spacing:.1em}
+.mclose{
+  background:transparent;border:none;color:rgba(232,201,122,.6);
+  cursor:pointer;font-size:1.1rem;line-height:1;transition:color .2s;
+  display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:4px;
+}
+.mclose:hover{color:var(--gold-light);background:rgba(255,255,255,.08)}
+.mbody{padding:20px 22px}
+.mfoot{
+  padding:13px 22px;border-top:1px solid var(--border);
+  display:flex;justify-content:flex-end;gap:8px;
+  background:var(--cream);flex-wrap:wrap;
+}
+
+/* ── FORM ── */
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+@media(max-width:500px){.frow{grid-template-columns:1fr}}
+.fg{margin-bottom:13px}
+.fg:last-child{margin-bottom:0}
+.flbl{display:block;font-size:.62rem;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}
+.finf,.fsel,.ftar{
+  width:100%;border:1px solid var(--border-dk);border-radius:7px;
+  background:var(--cream);color:var(--text);
+  font-family:'Montserrat',sans-serif;font-size:.86rem;font-weight:500;
+  padding:9px 12px;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.finf:focus,.fsel:focus,.ftar:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(26,35,64,.07);background:var(--white)}
+.ftar{resize:vertical;min-height:68px}
+
+/* ── MODAL VER ── */
+.view-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:500px){.view-grid{grid-template-columns:1fr}}
+.vf-lbl{font-size:.6rem;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.vf-val{font-size:.88rem;color:var(--text-mid);font-weight:500}
+.vf-val.big{font-size:1rem;font-weight:700;color:var(--navy)}
+.vf-msg{background:var(--cream);border-radius:7px;padding:10px 12px;border-left:3px solid var(--gold);font-size:.85rem;color:var(--text-mid);min-height:36px;font-weight:500}
+
+.contact-strip{display:flex;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap}
+.cstrip-btn{flex:1;min-width:110px;height:36px;border-radius:7px;border:1px solid var(--border-dk);background:var(--white);font-size:.72rem;font-weight:700;font-family:'Montserrat',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s;text-transform:uppercase;letter-spacing:.04em}
+.cstrip-wa{color:#166534;border-color:#86efac;background:#f0fdf4}
+.cstrip-wa:hover{background:#dcfce7;transform:translateY(-1px);box-shadow:0 3px 8px rgba(22,101,52,.15)}
+.cstrip-email{color:var(--blue);border-color:#93c5fd;background:#eff6ff}
+.cstrip-email:hover{background:#dbeafe;transform:translateY(-1px)}
+.cstrip-phone{color:var(--text-mid);border-color:var(--border-dk)}
+.cstrip-phone:hover{background:var(--cream-dark);transform:translateY(-1px)}
+
+/* ── MODAL ELIMINAR ── */
+.del-warn{display:flex;align-items:flex-start;gap:13px}
+.del-ico{width:44px;height:44px;border-radius:50%;background:#FEF2F2;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.del-ico i{font-size:1.2rem;color:#DC2626}
+.del-h4{font-size:.93rem;font-weight:700;color:var(--navy);margin-bottom:4px}
+.del-p{font-size:.83rem;color:var(--text-soft);line-height:1.5}
+
+/* ── SPINNER ── */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:3px}
+.spin-dk{border-color:rgba(26,35,64,.15);border-top-color:var(--navy)}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:22px;right:22px;color:#fff;padding:12px 18px;border-radius:9px;
+  font-size:.82rem;font-weight:600;display:flex;align-items:center;gap:8px;
+  box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:300;
+  opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;max-width:340px;
+  font-family:'Montserrat',sans-serif;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.success{background:var(--navy)}
+.toast.error{background:#991B1B}
+.toast.info{background:#1e40af}
+
+/* ── EMAIL MASIVO ── */
+.email-tabs{display:flex;border-bottom:2px solid var(--border);margin:-20px -22px 18px}
+.etab{
+  flex:1;padding:12px 16px;text-align:center;font-size:.72rem;font-weight:700;
+  cursor:pointer;border:none;background:transparent;color:var(--text-soft);
+  border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;
+  font-family:'Montserrat',sans-serif;letter-spacing:.05em;text-transform:uppercase;
+}
+.etab.active{color:var(--navy);border-bottom-color:var(--navy);background:var(--cream)}
+.etab-pane{display:none}
+.etab-pane.active{display:block}
+
+.recipients-bar{
+  display:flex;align-items:center;gap:10px;
+  background:var(--gold-bg);border:1px solid var(--gold);
+  border-radius:8px;padding:11px 14px;margin-bottom:14px;
+}
+.recipients-bar i{color:var(--gold);font-size:1rem}
+.rec-info{flex:1}
+.rec-count{font-size:.86rem;font-weight:700;color:var(--text)}
+.rec-sub{font-size:.7rem;color:var(--text-soft);margin-top:1px}
+.rec-filter{display:flex;gap:5px;flex-wrap:wrap}
+.rec-chip{
+  padding:4px 12px;border-radius:20px;font-size:.7rem;font-weight:700;
+  border:1px solid var(--border-dk);background:var(--white);color:var(--text-mid);
+  cursor:pointer;transition:all .15s;font-family:'Montserrat',sans-serif;letter-spacing:.03em;text-transform:uppercase;
+}
+.rec-chip.active{background:var(--navy);border-color:var(--navy);color:#fff}
+
+.vars-hint{font-size:.73rem;color:var(--text-soft);margin-bottom:10px;line-height:1.7;background:var(--cream);border-radius:7px;padding:10px 12px;border:1px solid var(--border)}
+.vars-hint code{background:var(--white);border:1px solid var(--border-dk);border-radius:4px;padding:1px 6px;font-size:.7rem;color:var(--red);font-family:'Courier New',monospace;font-weight:700}
+
+.preview-box{background:var(--white);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.preview-header{background:var(--cream);padding:11px 14px;border-bottom:1px solid var(--border);font-size:.72rem;color:var(--text-soft);font-weight:600}
+.preview-header strong{color:var(--navy)}
+.preview-body{padding:16px;font-size:.84rem;color:var(--text-mid);white-space:pre-wrap;line-height:1.75;min-height:80px;max-height:200px;overflow-y:auto;font-weight:500}
+
+.send-progress{display:none;margin-top:14px}
+.send-progress.visible{display:block}
+.prog-bar-wrap{height:7px;background:var(--border);border-radius:4px;overflow:hidden;margin:8px 0}
+.prog-bar{height:100%;background:var(--navy);border-radius:4px;transition:width .3s;width:0%}
+.prog-label{font-size:.73rem;font-weight:600;color:var(--text-soft);text-align:center}
+
+.config-section{background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:14px;border-left:3px solid var(--gold)}
+.config-section-title{font-size:.65rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;display:flex;align-items:center;gap:5px}
+.config-note{font-size:.72rem;color:var(--green);margin-top:8px;line-height:1.5;background:var(--green-bg);border-radius:5px;padding:6px 9px}
+
+.result-list{max-height:160px;overflow-y:auto;margin-top:10px;font-size:.78rem;border:1px solid var(--border);border-radius:7px;overflow:hidden}
+.result-item{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border);font-weight:500}
+.result-item:last-child{border-bottom:none}
+.result-item.ok{background:#f0fdf4}
+.result-item.err{background:#fef2f2}
+.result-item i{font-size:.85rem}
+.result-item.ok i{color:var(--green)}
+.result-item.err i{color:#DC2626}
+
+/* ── PRINT ── */
+@media print {
+  .topbar,.panel-hd,.filter-bar,.pag-wrap,.acts,.mc-acts,.btn,.actb,.tog,.overlay,.toast{display:none!important}
+  body{background:#fff;font-size:11px}
+  .main{padding:0;max-width:100%}
+  .stats-grid{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin-bottom:14px}
+  .stat-card{border:1px solid #ccc!important;padding:10px!important;break-inside:avoid}
+  .stat-val{font-size:1.4rem!important}
+  .panel{box-shadow:none!important;border:none!important}
+  table{font-size:10px!important}
+  td,th{padding:7px 10px!important}
+  h2.print-title{display:block!important;font-family:'Georgia',serif;font-size:1.1rem;font-weight:700;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #1A2340;color:#1A2340}
+  .print-date{display:block!important;font-size:.78rem;color:#666;margin-bottom:16px}
+}
+h2.print-title,.print-date{display:none}
+
+@media(max-width:600px){
+  .main{padding:14px 10px 40px}
+  .stats-grid{gap:10px}
+  .stat-card{padding:13px}
+  .stat-val{font-size:2rem}
+  .topbar{padding:0 14px}
+  .topbar-date{display:none}
+}
+</style>
+</head>
+<body>
+
+<h2 class="print-title" style="display:none;margin:20px 20px 4px">Fiera Versatile Club — Lista de Confirmaciones</h2>
+<span class="print-date" style="display:none;margin:0 20px 16px"></span>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon"><i class="ri-cake-2-line"></i></div>
+    <div>
+      <div class="brand-name">Fiera Versatile Club</div>
+      <div class="brand-sub">Panel de Administración</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="topbar-date">Cumple Ismael · 1.05.26</span>
+    <button class="tbtn" id="printBtn"><i class="ri-printer-line"></i> Imprimir</button>
+    <button class="tbtn" id="refreshBtn"><i class="ri-refresh-line"></i> Actualizar</button>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card c-navy">
+      <div class="stat-ico ico-navy"><i class="ri-group-line"></i></div>
+      <div><div class="stat-lbl">Total registros</div><div class="stat-val" id="sTotal">—</div></div>
+    </div>
+    <div class="stat-card c-green">
+      <div class="stat-ico ico-green"><i class="ri-checkbox-circle-line"></i></div>
+      <div><div class="stat-lbl">Confirmados</div><div class="stat-val" id="sConf">—</div></div>
+    </div>
+    <div class="stat-card c-gold">
+      <div class="stat-ico ico-gold"><i class="ri-user-follow-line"></i></div>
+      <div><div class="stat-lbl">Total asistentes</div><div class="stat-val" id="sAsist">—</div></div>
+    </div>
+    <div class="stat-card c-red">
+      <div class="stat-ico ico-red"><i class="ri-time-line"></i></div>
+      <div><div class="stat-lbl">Pendientes</div><div class="stat-val" id="sPend">—</div></div>
+    </div>
+  </div>
+
+  <!-- PANEL -->
+  <div class="panel">
+    <div class="panel-hd">
+      <div class="panel-title">Confirmaciones de Asistencia</div>
+      <div class="sw">
+        <i class="ri-search-line"></i>
+        <input type="text" id="searchInp" class="search-inp" placeholder="Buscar nombre, email, teléfono…">
+      </div>
+      <button class="btn" id="filterToggle"><i class="ri-filter-3-line"></i> Filtros</button>
+      <button class="btn btn-green" id="addBtn"><i class="ri-user-add-line"></i> Añadir</button>
+      <button class="btn btn-blue" id="emailMassBtn"><i class="ri-mail-send-line"></i> Invitaciones</button>
+      <button class="btn btn-gold" id="exportBtn"><i class="ri-download-2-line"></i> Exportar CSV</button>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="filter-bar" id="filterBar">
+      <div class="fgrp">
+        <label class="flabel">Estado</label>
+        <select id="fStatus" class="finput" style="width:140px">
+          <option value="">Todos</option>
+          <option value="true">Confirmado</option>
+          <option value="false">Pendiente</option>
+        </select>
+      </div>
+      <div class="fgrp">
+        <label class="flabel">Desde</label>
+        <input type="date" id="fDesde" class="finput" style="width:145px">
+      </div>
+      <div class="fgrp">
+        <label class="flabel">Hasta</label>
+        <input type="date" id="fHasta" class="finput" style="width:145px">
+      </div>
+      <div class="fgrp" style="flex-direction:row;align-items:flex-end;gap:6px;margin-top:auto">
+        <button class="btn btn-primary" id="applyF"><i class="ri-check-line"></i> Aplicar</button>
+        <button class="btn" id="clearF"><i class="ri-close-line"></i> Limpiar</button>
+      </div>
+    </div>
+
+    <!-- TABLA DESKTOP -->
+    <div class="table-wrap dt-table">
+      <table>
+        <thead>
+          <tr>
+            <th data-col="nombre"><div class="thi">Nombre <i class="ri-arrow-up-down-line"></i></div></th>
+            <th data-col="email"><div class="thi">Email <i class="ri-arrow-up-down-line"></i></div></th>
+            <th data-col="telefono"><div class="thi">Teléfono <i class="ri-arrow-up-down-line"></i></div></th>
+            <th data-col="acompanantes" style="text-align:center"><div class="thi" style="justify-content:center">Acomp. <i class="ri-arrow-up-down-line"></i></div></th>
+            <th data-col="asistencia"><div class="thi">Estado <i class="ri-arrow-up-down-line"></i></div></th>
+            <th data-col="created_at"><div class="thi">Fecha <i class="ri-arrow-up-down-line"></i></div></th>
+            <th style="text-align:center;width:140px">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- CARDS MÓVIL -->
+    <div class="mob-cards" id="mobCards"></div>
+
+    <!-- PAGINACIÓN -->
+    <div class="pag-wrap">
+      <span class="pag-info" id="pagInfo">—</span>
+      <div class="pag-nav" id="pagNav"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL: VER DETALLE -->
+<div class="overlay" id="viewModal">
+  <div class="mbox">
+    <div class="mhd">
+      <span class="mtitle">Detalle del Invitado</span>
+      <button class="mclose" data-close="viewModal"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="mbody">
+      <div class="view-grid">
+        <div><div class="vf-lbl">Nombre</div><div class="vf-val big" id="vNombre">—</div></div>
+        <div><div class="vf-lbl">Teléfono</div><div class="vf-val" id="vTelefono">—</div></div>
+        <div style="grid-column:span 2"><div class="vf-lbl">Email</div><div class="vf-val" id="vEmail">—</div></div>
+        <div><div class="vf-lbl">Acompañantes</div><div class="vf-val" id="vAcomp">—</div></div>
+        <div><div class="vf-lbl">Estado</div><div id="vEstado">—</div></div>
+        <div style="grid-column:span 2"><div class="vf-lbl">Fecha de registro</div><div class="vf-val" id="vFecha">—</div></div>
+        <div style="grid-column:span 2"><div class="vf-lbl">Mensaje</div><div class="vf-msg" id="vMensaje"></div></div>
+      </div>
+      <div class="contact-strip">
+        <button class="cstrip-btn cstrip-wa" id="vWaBtn"><i class="ri-whatsapp-line"></i> WhatsApp</button>
+        <button class="cstrip-btn cstrip-email" id="vEmailBtn"><i class="ri-mail-send-line"></i> Email</button>
+        <button class="cstrip-btn cstrip-phone" id="vCopyBtn"><i class="ri-clipboard-line"></i> Copiar</button>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn" data-close="viewModal">Cerrar</button>
+      <button class="btn btn-primary" id="vEditBtn"><i class="ri-edit-line"></i> Editar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDITAR / AÑADIR -->
+<div class="overlay" id="editModal">
+  <div class="mbox">
+    <div class="mhd">
+      <span class="mtitle" id="editModalTitle">Editar Confirmación</span>
+      <button class="mclose" data-close="editModal"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="mbody">
+      <div class="frow">
+        <div class="fg"><label class="flbl">Nombre *</label><input type="text" id="eNombre" class="finf" placeholder="Nombre completo"></div>
+        <div class="fg"><label class="flbl">Teléfono *</label><input type="text" id="eTelefono" class="finf" placeholder="600 000 000"></div>
+      </div>
+      <div class="fg"><label class="flbl">Email *</label><input type="email" id="eEmail" class="finf" placeholder="email@ejemplo.com"></div>
+      <div class="frow">
+        <div class="fg">
+          <label class="flbl">Acompañantes</label>
+          <select id="eAcomp" class="fsel">
+            <option value="1">Solo yo (1)</option>
+            <option value="2">+1 acompañante (2)</option>
+            <option value="3">+2 acompañantes (3)</option>
+            <option value="4">+3 acompañantes (4)</option>
+            <option value="5">+4 acompañantes (5)</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="flbl">Estado</label>
+          <select id="eEstado" class="fsel">
+            <option value="true">✓ Confirmado</option>
+            <option value="false">⏳ Pendiente</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label class="flbl">Mensaje</label><textarea id="eMensaje" class="ftar" placeholder="Comentarios..."></textarea></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn" data-close="editModal">Cancelar</button>
+      <button class="btn btn-primary" id="saveBtn"><i class="ri-save-line"></i> Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ELIMINAR -->
+<div class="overlay" id="delModal">
+  <div class="mbox mbox-sm">
+    <div class="mhd">
+      <span class="mtitle">Confirmar eliminación</span>
+      <button class="mclose" data-close="delModal"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="mbody">
+      <div class="del-warn">
+        <div class="del-ico"><i class="ri-error-warning-fill"></i></div>
+        <div>
+          <div class="del-h4">¿Eliminar este registro?</div>
+          <div class="del-p" id="delMsg">Esta acción no se puede deshacer.</div>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn" data-close="delModal">Cancelar</button>
+      <button class="btn btn-danger" id="confirmDelBtn"><i class="ri-delete-bin-line"></i> Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ENVÍO MASIVO -->
+<div class="overlay" id="emailMassModal">
+  <div class="mbox mbox-lg">
+    <div class="mhd">
+      <span class="mtitle"><i class="ri-mail-send-line" style="margin-right:6px"></i> Enviar Invitaciones Masivas</span>
+      <button class="mclose" data-close="emailMassModal"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="mbody" style="max-height:78vh;overflow-y:auto">
+      <div class="email-tabs">
+        <button class="etab active" data-tab="config">⚙ Config</button>
+        <button class="etab" data-tab="message">✉ Mensaje</button>
+        <button class="etab" data-tab="preview">👁 Preview</button>
+        <button class="etab" data-tab="send">🚀 Enviar</button>
+      </div>
+
+      <!-- TAB CONFIG -->
+      <div class="etab-pane active" id="tab-config">
+        <div class="config-section">
+          <div class="config-section-title"><i class="ri-shield-keyhole-line"></i> Correo remitente</div>
+          <div class="fg">
+            <label class="flbl">Correo Gmail remitente</label>
+            <input type="email" id="cfgEmail" class="finf" value="invitacionfierajerez@gmail.com" readonly style="background:var(--white);color:var(--text-soft)">
+          </div>
+          <div class="config-note">✓ Credenciales configuradas de forma segura en el servidor (Vercel).</div>
+        </div>
+        <div class="fg">
+          <label class="flbl">Nombre del remitente</label>
+          <input type="text" id="cfgNombre" class="finf" placeholder="Fiera Versatile Club" value="Fiera Versatile Club">
+        </div>
+        <div style="margin-top:14px">
+          <label class="flbl" style="margin-bottom:8px;display:block">Destinatarios</label>
+          <div class="rec-filter">
+            <button class="rec-chip active" data-rec="all">Todos</button>
+            <button class="rec-chip" data-rec="confirmed">Solo Confirmados</button>
+            <button class="rec-chip" data-rec="pending">Solo Pendientes</button>
+          </div>
+          <div id="recCount" style="font-size:.76rem;color:var(--text-soft);margin-top:8px;font-weight:600">Cargando destinatarios...</div>
+        </div>
+      </div>
+
+      <!-- TAB MENSAJE -->
+      <div class="etab-pane" id="tab-message">
+        <div class="vars-hint">
+          Personaliza con variables:<br>
+          <code>{{nombre}}</code> · <code>{{email}}</code> · <code>{{acompanantes}}</code> · <code>{{estado}}</code>
+        </div>
+        <div class="fg">
+          <label class="flbl">Asunto del correo</label>
+          <input type="text" id="msgSubject" class="finf" value="Fiera Versatile Club — Cumple de Ismael · 1.05.26">
+        </div>
+        <div class="fg" style="margin-top:12px">
+          <label class="flbl">Cuerpo del mensaje</label>
+          <textarea id="msgBody" class="ftar" style="min-height:200px">Hola {{nombre}},
+
+Nos complace invitarte al cumpleaños de Ismael en Fiera Versatile Club, el próximo 1 de mayo a las 14:00h.
+
+Tu asistencia está registrada como: {{estado}}.
+{{#if_confirmed}}
+Te esperamos con {{acompanantes}} personas en total. Por favor, preséntate en la entrada y menciona tu nombre.
+{{/if_confirmed}}
+
+A continuación disfrutaremos de la PRE-feria de Fiera.
+
+¡Nos vemos!
+El equipo de Fiera Versatile Club</textarea>
+        </div>
+      </div>
+
+      <!-- TAB PREVIEW -->
+      <div class="etab-pane" id="tab-preview">
+        <div class="recipients-bar">
+          <i class="ri-mail-line"></i>
+          <div class="rec-info">
+            <div class="rec-count" id="prevCount">— destinatarios seleccionados</div>
+            <div class="rec-sub">Preview del primer contacto de la lista</div>
+          </div>
+        </div>
+        <div class="preview-box">
+          <div class="preview-header">
+            <div><strong>De:</strong> <span id="prevFrom">—</span></div>
+            <div style="margin-top:3px"><strong>Asunto:</strong> <span id="prevSubject">—</span></div>
+          </div>
+          <div class="preview-body" id="prevBody">—</div>
+        </div>
+      </div>
+
+      <!-- TAB ENVIAR -->
+      <div class="etab-pane" id="tab-send">
+        <div id="sendSummary" style="background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:14px;font-size:.84rem;line-height:1.9;color:var(--text-mid)">
+          Completa los pasos anteriores para ver el resumen.
+        </div>
+        <div class="send-progress" id="sendProgress">
+          <div class="prog-bar-wrap"><div class="prog-bar" id="progBar"></div></div>
+          <div class="prog-label" id="progLabel">Preparando envío...</div>
+        </div>
+        <div id="sendResults" class="result-list" style="display:none"></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn" id="emailTabPrev" style="display:none"><i class="ri-arrow-left-line"></i> Anterior</button>
+      <button class="btn btn-primary" id="emailTabNext">Siguiente <i class="ri-arrow-right-line"></i></button>
+      <button class="btn btn-primary" id="emailSendBtn" style="display:none"><i class="ri-send-plane-line"></i> Enviar ahora</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i id="tIcon"></i><span id="tMsg"></span></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const sb = window.supabase.createClient(
+  "https://nblktthajkrfgvybpgwe.supabase.co",
+   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ibGt0dGhhamtyZmd2eWJwZ3dlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4ODU0MjAsImV4cCI6MjA5MjQ2MTQyMH0.kQmy6hTvLvdr0cAwh3bP7xlKbEXNRT_E2IsoDrN8C_w"
+);
+
+  let page=1,PER=10,total=0,sortCol='created_at',sortDir='desc',filters={},editId=null,delId=null,isNewRecord=false,currentViewData=null;
+  let massRecipients=[],massFilter='all',currentTab=0;
+  const tabs=['config','message','preview','send'];
+  const $=id=>document.getElementById(id);
+
+  function toast(msg,type='success'){
+    const el=$('toast');$('tMsg').textContent=msg;
+    $('tIcon').className=type==='success'?'ri-check-line':type==='info'?'ri-information-line':'ri-error-warning-line';
+    el.className=`toast ${type} show`;setTimeout(()=>el.classList.remove('show'),3500);
+  }
+  function fmt(d){if(!d)return'—';const dt=new Date(d);return dt.toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'})+' · '+dt.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});}
+  function badge(ok){return ok?'<span class="badge badge-ok">Confirmado</span>':'<span class="badge badge-pend">Pendiente</span>';}
+  function acompTxt(v){const n=parseInt(v)||1;return n===1?'Solo yo (1 persona)':`+${n-1} acompañante${n-1>1?'s':''} (${n} personas)`;}
+  function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms);};}
+  function setBtn(id,loading,normal){const b=$(id);b.disabled=!!loading;b.innerHTML=loading?`<span class="spin"></span> ${loading}`:normal;}
+  async function copyToClipboard(text){try{await navigator.clipboard.writeText(text);return true;}catch{const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');document.body.removeChild(ta);return ok;}}
+
+  document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).classList.remove('active')));
+  ['viewModal','editModal','delModal','emailMassModal'].forEach(id=>{const el=$(id);el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('active');});});
+  function openModal(id){$(id).classList.add('active');}
+  function closeModal(id){$(id).classList.remove('active');}
+
+  // Envío masivo
+  function renderTemplate(template,contact){
+    let txt=template.replace(/{{nombre}}/gi,contact.nombre||'').replace(/{{email}}/gi,contact.email||'').replace(/{{estado}}/gi,contact.asistencia?'Confirmado ✓':'Pendiente ⏳').replace(/{{acompanantes}}/gi,acompTxt(contact.acompanantes));
+    if(contact.asistencia){txt=txt.replace(/\{\{#if_confirmed\}\}([\s\S]*?)\{\{\/if_confirmed\}\}/g,'$1');}
+    else{txt=txt.replace(/\{\{#if_confirmed\}\}[\s\S]*?\{\{\/if_confirmed\}\}/g,'');}
+    return txt.trim();
+  }
+  async function loadRecipients(){const{data}=await sb.from('confirmaciones').select('*').order('nombre',{ascending:true});if(!data)return;massRecipients=data;updateRecCount();}
+  function filteredRecipients(){if(massFilter==='confirmed')return massRecipients.filter(r=>r.asistencia===true);if(massFilter==='pending')return massRecipients.filter(r=>r.asistencia===false);return massRecipients;}
+  function updateRecCount(){const list=filteredRecipients().filter(r=>r.email);const tot=filteredRecipients().length;const noEmail=tot-list.length;let txt=`<strong>${list.length}</strong> destinatarios con email`;if(noEmail>0)txt+=` · <span style="color:var(--amber)">${noEmail} sin email (se omitirán)</span>`;$('recCount').innerHTML=txt;$('prevCount').textContent=`${list.length} destinatarios seleccionados`;}
+
+  document.querySelectorAll('.rec-chip').forEach(chip=>{chip.addEventListener('click',()=>{document.querySelectorAll('.rec-chip').forEach(c=>c.classList.remove('active'));chip.classList.add('active');massFilter=chip.dataset.rec;updateRecCount();});});
+
+  function goToTab(idx){if(idx<0||idx>=tabs.length)return;currentTab=idx;document.querySelectorAll('.etab').forEach((t,i)=>t.classList.toggle('active',i===idx));document.querySelectorAll('.etab-pane').forEach((p,i)=>p.classList.toggle('active',i===idx));$('emailTabPrev').style.display=idx===0?'none':'';$('emailTabNext').style.display=idx===tabs.length-1?'none':'';$('emailSendBtn').style.display=idx===tabs.length-1?'':'none';if(tabs[idx]==='preview')updatePreview();if(tabs[idx]==='send')updateSendSummary();}
+  document.querySelectorAll('.etab').forEach((tab,i)=>tab.addEventListener('click',()=>goToTab(i)));
+  $('emailTabNext').addEventListener('click',()=>goToTab(currentTab+1));
+  $('emailTabPrev').addEventListener('click',()=>goToTab(currentTab-1));
+
+  function updatePreview(){const recipients=filteredRecipients().filter(r=>r.email);const first=recipients[0];$('prevFrom').textContent=`${$('cfgNombre').value||'Fiera Versatile Club'} <${$('cfgEmail').value||'correo@gmail.com'}>`;$('prevSubject').textContent=$('msgSubject').value||'—';$('prevBody').textContent=first?renderTemplate($('msgBody').value,first):'No hay destinatarios seleccionados.';$('prevCount').textContent=`${recipients.length} destinatarios seleccionados`;}
+  function updateSendSummary(){const recipients=filteredRecipients().filter(r=>r.email);const cfgEmail=$('cfgEmail').value;const cfgNombre=$('cfgNombre').value;const subject=$('msgSubject').value;$('sendSummary').innerHTML=`<div style="display:grid;grid-template-columns:130px 1fr;gap:6px 12px"><span style="color:var(--text-soft);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em">Remitente</span><span>${cfgNombre||'—'} &lt;${cfgEmail||'—'}&gt;</span><span style="color:var(--text-soft);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em">Asunto</span><span>${subject||'—'}</span><span style="color:var(--text-soft);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em">Destinatarios</span><span><strong>${recipients.length}</strong> correos</span><span style="color:var(--text-soft);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em">Filtro</span><span>${massFilter==='all'?'Todos':massFilter==='confirmed'?'Solo Confirmados':'Solo Pendientes'}</span></div>`;}
+
+  $('emailMassBtn').addEventListener('click',async()=>{currentTab=0;goToTab(0);$('sendProgress').classList.remove('visible');$('sendResults').style.display='none';$('sendResults').innerHTML='';openModal('emailMassModal');await loadRecipients();});
+
+  $('emailSendBtn').addEventListener('click',async()=>{
+    const cfgEmail=$('cfgEmail').value.trim();const cfgNombre=$('cfgNombre').value.trim()||'Fiera Versatile Club';
+    const subject=$('msgSubject').value.trim();const body=$('msgBody').value.trim();
+    if(!subject||!body){toast('El asunto y el cuerpo son obligatorios','error');goToTab(1);return;}
+    const recipients=filteredRecipients().filter(r=>r.email);
+    if(!recipients.length){toast('No hay destinatarios con email','error');return;}
+    if(!confirm(`¿Enviar ${recipients.length} correos desde ${cfgEmail}?\n\nEsta acción no se puede deshacer.`))return;
+    $('emailSendBtn').disabled=true;$('emailTabPrev').disabled=true;
+    const prog=$('sendProgress');const bar=$('progBar');const lbl=$('progLabel');const res=$('sendResults');
+    prog.classList.add('visible');res.style.display='block';res.innerHTML='';
+    let sent=0,errors=0;
+    for(let i=0;i<recipients.length;i++){
+      const r=recipients[i];const pct=Math.round(((i+1)/recipients.length)*100);bar.style.width=pct+'%';lbl.textContent=`Enviando ${i+1} de ${recipients.length}... (${pct}%)`;
+      const personalBody=renderTemplate(body,r);
+      try{const response=await fetch('/api/send-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fromName:cfgNombre,to:r.email,subject:subject,body:personalBody})});const json=await response.json();if(response.ok&&json.ok){sent++;res.innerHTML+=`<div class="result-item ok"><i class="ri-check-line"></i> ${r.nombre||r.email} — enviado</div>`;}else{errors++;res.innerHTML+=`<div class="result-item err"><i class="ri-error-warning-line"></i> ${r.nombre||r.email} — ${json.error||'error'}</div>`;}}catch(err){errors++;res.innerHTML+=`<div class="result-item err"><i class="ri-error-warning-line"></i> ${r.nombre||r.email} — error de red</div>`;}
+      res.scrollTop=res.scrollHeight;await new Promise(r=>setTimeout(r,300));
+    }
+    bar.style.width='100%';lbl.textContent=`✓ Finalizado · ${sent} enviados · ${errors} errores`;
+    $('emailSendBtn').disabled=false;$('emailTabPrev').disabled=false;
+    toast(`Envío completado: ${sent} ✓  ${errors>0?errors+' ✗':''}`,errors>0?'info':'success');
+  });
+
+  async function load(){
+    $('tbody').innerHTML=`<tr><td colspan="7" class="tstate"><span class="spin spin-dk"></span> Cargando...</td></tr>`;
+    let q=sb.from('confirmaciones').select('*',{count:'exact'});
+    const s=$('searchInp').value.trim();
+    if(s)q=q.or(`nombre.ilike.%${s}%,email.ilike.%${s}%,telefono.ilike.%${s}%`);
+    if(filters.status!=null&&filters.status!=='')q=q.eq('asistencia',filters.status==='true');
+    if(filters.desde)q=q.gte('created_at',filters.desde);
+    if(filters.hasta)q=q.lte('created_at',filters.hasta+'T23:59:59');
+    q=q.order(sortCol,{ascending:sortDir==='asc'});
+    q=q.range((page-1)*PER,page*PER-1);
+    const{data,count,error}=await q;
+    if(error){$('tbody').innerHTML=`<tr><td colspan="7" class="tstate" style="color:#DC2626"><i class="ri-error-warning-line"></i> ${error.message}</td></tr>`;return;}
+    total=count||0;renderTabla(data||[]);renderMob(data||[]);renderPag();loadStats();
+  }
+
+  async function loadStats(){
+    const{data}=await sb.from('confirmaciones').select('asistencia,acompanantes');
+    if(!data)return;
+    const conf=data.filter(r=>r.asistencia===true);
+    const asist=conf.reduce((s,r)=>s+(parseInt(r.acompanantes)||1),0);
+    $('sTotal').textContent=data.length;$('sConf').textContent=conf.length;$('sAsist').textContent=asist;$('sPend').textContent=data.length-conf.length;
+  }
+
+  function renderTabla(rows){
+    const tb=$('tbody');
+    if(!rows.length){tb.innerHTML=`<tr><td colspan="7" class="tstate">No se encontraron registros</td></tr>`;return;}
+    tb.innerHTML=rows.map(r=>`<tr><td><span class="td-name">${r.nombre||'—'}</span></td><td><span class="td-soft">${r.email||'—'}</span></td><td>${r.telefono||'—'}</td><td style="text-align:center">${r.acompanantes||1}</td><td><button class="tog ${r.asistencia?'ok':'pend'}" data-action="toggle" data-id="${r.id}" data-val="${r.asistencia}">${r.asistencia?'✓ Confirmado':'⏳ Pendiente'}</button></td><td><span class="td-dim">${fmt(r.created_at)}</span></td><td><div class="acts"><button class="actb" data-action="view" data-id="${r.id}" title="Ver detalle"><i class="ri-eye-line"></i></button><button class="actb" data-action="edit" data-id="${r.id}" title="Editar"><i class="ri-edit-line"></i></button><button class="actb wa" data-action="whatsapp" data-telefono="${r.telefono||''}" data-nombre="${r.nombre||''}" title="WhatsApp"><i class="ri-whatsapp-line"></i></button><button class="actb em" data-action="email" data-email="${r.email||''}" data-nombre="${r.nombre||''}" title="Email"><i class="ri-mail-line"></i></button><button class="actb cp" data-action="copy" data-nombre="${r.nombre||''}" data-email="${r.email||''}" data-telefono="${r.telefono||''}" title="Copiar datos"><i class="ri-clipboard-line"></i></button><button class="actb del" data-action="delete" data-id="${r.id}" data-nombre="${r.nombre||''}" title="Eliminar"><i class="ri-delete-bin-line"></i></button></div></td></tr>`).join('');
+  }
+
+  function renderMob(rows){
+    const w=$('mobCards');
+    if(!rows.length){w.innerHTML='';return;}
+    w.innerHTML=rows.map(r=>`<div class="mc"><div class="mc-top"><span class="mc-name">${r.nombre||'—'}</span><button class="tog ${r.asistencia?'ok':'pend'}" data-action="toggle" data-id="${r.id}" data-val="${r.asistencia}">${r.asistencia?'✓ Confirmado':'⏳ Pendiente'}</button></div><div class="mc-grid"><div><div class="mc-k">Email</div><div class="mc-v">${r.email||'—'}</div></div><div><div class="mc-k">Teléfono</div><div class="mc-v">${r.telefono||'—'}</div></div><div><div class="mc-k">Acompañantes</div><div class="mc-v">${acompTxt(r.acompanantes)}</div></div><div><div class="mc-k">Fecha</div><div class="mc-v">${fmt(r.created_at)}</div></div></div>${r.mensaje?`<div class="mc-msg"><b>Mensaje:</b> ${r.mensaje}</div>`:''}<div class="mc-acts"><button class="actb" data-action="view" data-id="${r.id}"><i class="ri-eye-line"></i></button><button class="actb" data-action="edit" data-id="${r.id}"><i class="ri-edit-line"></i></button><button class="actb wa" data-action="whatsapp" data-telefono="${r.telefono||''}" data-nombre="${r.nombre||''}"><i class="ri-whatsapp-line"></i></button><button class="actb em" data-action="email" data-email="${r.email||''}" data-nombre="${r.nombre||''}"><i class="ri-mail-line"></i></button><button class="actb cp" data-action="copy" data-nombre="${r.nombre||''}" data-email="${r.email||''}" data-telefono="${r.telefono||''}"><i class="ri-clipboard-line"></i></button><button class="actb del" data-action="delete" data-id="${r.id}" data-nombre="${r.nombre||''}"><i class="ri-delete-bin-line"></i></button></div></div>`).join('');
+  }
+
+  function renderPag(){
+    const pages=Math.max(1,Math.ceil(total/PER));const from=total===0?0:(page-1)*PER+1;const to=Math.min(page*PER,total);
+    $('pagInfo').textContent=`Mostrando ${from}–${to} de ${total} registros`;
+    const nav=$('pagNav');nav.innerHTML='';
+    const mk=(html,pg,cls='')=>{const b=document.createElement('button');b.className=`pagb ${pg===page?'active':''} ${cls}`.trim();b.innerHTML=html;if(typeof pg==='number')b.dataset.pg=pg;if(cls==='prev'&&page<=1)b.disabled=true;if(cls==='next'&&page>=pages)b.disabled=true;return b;};
+    nav.appendChild(mk('<i class="ri-arrow-left-s-line"></i>',page-1,'prev'));
+    for(let p=Math.max(1,page-2);p<=Math.min(pages,page+2);p++)nav.appendChild(mk(p,p));
+    nav.appendChild(mk('<i class="ri-arrow-right-s-line"></i>',page+1,'next'));
+  }
+
+  function fillEdit(r){editId=r.id;$('eNombre').value=r.nombre||'';$('eTelefono').value=r.telefono||'';$('eEmail').value=r.email||'';$('eAcomp').value=r.acompanantes||'1';$('eEstado').value=r.asistencia?'true':'false';$('eMensaje').value=r.mensaje||'';}
+  function clearEdit(){editId=null;['eNombre','eTelefono','eEmail','eMensaje'].forEach(id=>$(id).value='');$('eAcomp').value='1';$('eEstado').value='true';}
+  function waPhone(tel){let t=(tel||'').replace(/\D/g,'');if(t.length===9&&!t.startsWith('34'))t='34'+t;return t;}
+
+  document.addEventListener('click',async e=>{
+    const pb=e.target.closest('.pagb');
+    if(pb&&!pb.disabled&&pb.dataset.pg){const pages=Math.ceil(total/PER);const np=parseInt(pb.dataset.pg);if(pb.classList.contains('prev')&&page>1){page--;load();}else if(pb.classList.contains('next')&&page<pages){page++;load();}else if(np>=1&&np<=pages){page=np;load();}return;}
+    const tg=e.target.closest('[data-action="toggle"]');
+    if(tg){const newVal=tg.dataset.val==='true'?false:true;tg.disabled=true;const{data:togData,error:togError}=await sb.from('confirmaciones').update({asistencia:newVal}).eq('id',tg.dataset.id).select();if(togError){toast('Error al cambiar estado: '+togError.message,'error');tg.disabled=false;return;}if(!togData||togData.length===0){toast('Sin efecto — verifica política UPDATE','error');tg.disabled=false;return;}toast(newVal?'✓ Marcado como Confirmado':'Marcado como Pendiente');load();return;}
+    const vb=e.target.closest('[data-action="view"]');
+    if(vb){const{data,error}=await sb.from('confirmaciones').select('*').eq('id',vb.dataset.id).single();if(error||!data){toast('Error cargando registro','error');return;}currentViewData=data;$('vNombre').textContent=data.nombre||'—';$('vTelefono').textContent=data.telefono||'—';$('vEmail').textContent=data.email||'—';$('vAcomp').textContent=acompTxt(data.acompanantes);$('vEstado').innerHTML=badge(data.asistencia);$('vFecha').textContent=fmt(data.created_at);$('vMensaje').textContent=data.mensaje||'Sin mensaje';$('vEditBtn').dataset.id=data.id;openModal('viewModal');return;}
+    const eb=e.target.closest('[data-action="edit"]');
+    if(eb){const{data,error}=await sb.from('confirmaciones').select('*').eq('id',eb.dataset.id).single();if(error||!data){toast('Error cargando registro','error');return;}isNewRecord=false;$('editModalTitle').textContent='Editar Confirmación';$('saveBtn').innerHTML='<i class="ri-save-line"></i> Guardar cambios';fillEdit(data);closeModal('viewModal');openModal('editModal');return;}
+    const wa=e.target.closest('[data-action="whatsapp"]');
+    if(wa){const tel=waPhone(wa.dataset.telefono);if(!tel){toast('No hay teléfono registrado','error');return;}const nombre=wa.dataset.nombre||'Invitado';const msg=encodeURIComponent(`Hola ${nombre}, te escribimos desde Fiera Versatile Club en relación a tu asistencia al cumple de Ismael el 1 de mayo. 🎉`);window.open(`https://wa.me/${tel}?text=${msg}`,'_blank');return;}
+    const em=e.target.closest('[data-action="email"]');
+    if(em){const email=em.dataset.email;if(!email||email==='—'){toast('No hay email registrado','error');return;}const nombre=em.dataset.nombre||'Invitado';const subject=encodeURIComponent('Fiera Versatile Club — Cumple de Ismael · 1.05.26');const body=encodeURIComponent(`Hola ${nombre},\n\nTe escribimos desde Fiera Versatile Club...\n\nUn saludo,\nEquipo Fiera`);window.location.href=`mailto:${email}?subject=${subject}&body=${body}`;return;}
+    const cpb=e.target.closest('[data-action="copy"]');
+    if(cpb){const txt=`${cpb.dataset.nombre} | ${cpb.dataset.email} | ${cpb.dataset.telefono}`;const ok=await copyToClipboard(txt);toast(ok?'📋 Datos copiados al portapapeles':'No se pudo copiar',ok?'success':'error');return;}
+    const db=e.target.closest('[data-action="delete"]');
+    if(db){delId=db.dataset.id;$('delMsg').textContent=`Se eliminará la confirmación de "${db.dataset.nombre||'este invitado'}". Esta acción no se puede deshacer.`;openModal('delModal');return;}
+  });
+
+  $('vEditBtn').addEventListener('click',async function(){const{data,error}=await sb.from('confirmaciones').select('*').eq('id',this.dataset.id).single();if(error||!data){toast('Error cargando registro','error');return;}isNewRecord=false;$('editModalTitle').textContent='Editar Confirmación';$('saveBtn').innerHTML='<i class="ri-save-line"></i> Guardar cambios';fillEdit(data);closeModal('viewModal');openModal('editModal');});
+  $('vWaBtn').addEventListener('click',()=>{if(!currentViewData)return;const tel=waPhone(currentViewData.telefono);if(!tel){toast('No hay teléfono registrado','error');return;}const nombre=currentViewData.nombre||'Invitado';const msg=encodeURIComponent(`Hola ${nombre}, te escribimos desde Fiera Versatile Club en relación a tu asistencia al cumple de Ismael. 🎂`);window.open(`https://wa.me/${tel}?text=${msg}`,'_blank');});
+  $('vEmailBtn').addEventListener('click',()=>{if(!currentViewData)return;const email=currentViewData.email;if(!email){toast('No hay email registrado','error');return;}const nombre=currentViewData.nombre||'Invitado';const subject=encodeURIComponent('Fiera Versatile Club — Cumple de Ismael · 1.05.26');const body=encodeURIComponent(`Hola ${nombre},\n\nTe escribimos desde Fiera...\n\nUn saludo`);window.location.href=`mailto:${email}?subject=${subject}&body=${body}`;});
+  $('vCopyBtn').addEventListener('click',async()=>{if(!currentViewData)return;const r=currentViewData;const txt=[`Nombre: ${r.nombre||'—'}`,`Email: ${r.email||'—'}`,`Teléfono: ${r.telefono||'—'}`,`Acompañantes: ${acompTxt(r.acompanantes)}`,`Estado: ${r.asistencia?'Confirmado':'Pendiente'}`,r.mensaje?`Mensaje: ${r.mensaje}`:''].filter(Boolean).join('\n');const ok=await copyToClipboard(txt);toast(ok?'📋 Datos copiados al portapapeles':'No se pudo copiar',ok?'success':'error');});
+  $('addBtn').addEventListener('click',()=>{isNewRecord=true;clearEdit();$('editModalTitle').textContent='Nuevo Invitado';$('saveBtn').innerHTML='<i class="ri-user-add-line"></i> Añadir invitado';openModal('editModal');});
+  $('saveBtn').addEventListener('click',async()=>{
+    const nombre=$('eNombre').value.trim();const email=$('eEmail').value.trim();const telefono=$('eTelefono').value.trim();
+    if(!nombre||!email||!telefono){toast('Nombre, email y teléfono son obligatorios','error');return;}
+    const payload={nombre,email,telefono,acompanantes:parseInt($('eAcomp').value,10),asistencia:$('eEstado').value==='true',mensaje:$('eMensaje').value.trim()};
+    if(isNewRecord){setBtn('saveBtn','Añadiendo...','<i class="ri-user-add-line"></i> Añadir invitado');const{error}=await sb.from('confirmaciones').insert([payload]).select();setBtn('saveBtn',false,'<i class="ri-user-add-line"></i> Añadir invitado');if(error){toast('Error al añadir: '+error.message,'error');return;}closeModal('editModal');toast('Invitado añadido correctamente');}
+    else{if(!editId){toast('Error interno: ID no encontrado','error');return;}setBtn('saveBtn','Guardando...','<i class="ri-save-line"></i> Guardar cambios');const{data:updData,error}=await sb.from('confirmaciones').update(payload).eq('id',editId).select();setBtn('saveBtn',false,'<i class="ri-save-line"></i> Guardar cambios');if(error){toast('Error al guardar: '+error.message,'error');return;}if(!updData||updData.length===0){toast('Sin cambios — verifica política UPDATE','error');return;}closeModal('editModal');toast('Confirmación actualizada correctamente');}
+    load();
+  });
+  $('confirmDelBtn').addEventListener('click',async()=>{setBtn('confirmDelBtn','Eliminando...','<i class="ri-delete-bin-line"></i> Eliminar');const{error}=await sb.from('confirmaciones').delete().eq('id',delId);setBtn('confirmDelBtn',false,'<i class="ri-delete-bin-line"></i> Eliminar');if(error){toast('Error al eliminar: '+error.message,'error');return;}closeModal('delModal');toast('Registro eliminado correctamente');if(page>1&&total-1<=(page-1)*PER)page--;load();});
+  $('searchInp').addEventListener('input',debounce(()=>{page=1;load();},350));
+  $('filterToggle').addEventListener('click',()=>$('filterBar').classList.toggle('open'));
+  $('applyF').addEventListener('click',()=>{filters={status:$('fStatus').value,desde:$('fDesde').value,hasta:$('fHasta').value};page=1;load();$('filterBar').classList.remove('open');});
+  $('clearF').addEventListener('click',()=>{filters={};$('fStatus').value=$('fDesde').value=$('fHasta').value='';page=1;load();});
+  document.querySelectorAll('th[data-col]').forEach(th=>th.addEventListener('click',()=>{const c=th.dataset.col;sortDir=sortCol===c?(sortDir==='asc'?'desc':'asc'):'asc';sortCol=c;document.querySelectorAll('th[data-col] i').forEach(i=>i.className='ri-arrow-up-down-line');th.querySelector('i').className=sortDir==='asc'?'ri-arrow-up-s-line':'ri-arrow-down-s-line';load();}));
+  $('refreshBtn').addEventListener('click',()=>{$('refreshBtn').innerHTML='<span class="spin"></span> Actualizando...';load().then(()=>{$('refreshBtn').innerHTML='<i class="ri-refresh-line"></i> Actualizar';});});
+  $('printBtn').addEventListener('click',()=>{document.querySelector('.print-date').textContent='Generado el '+new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'long',year:'numeric'});window.print();});
+  $('exportBtn').addEventListener('click',async()=>{
+    setBtn('exportBtn','Exportando...','<i class="ri-download-2-line"></i> Exportar CSV');
+    let q=sb.from('confirmaciones').select('*').order(sortCol,{ascending:sortDir==='asc'});
+    const s=$('searchInp').value.trim();if(s)q=q.or(`nombre.ilike.%${s}%,email.ilike.%${s}%,telefono.ilike.%${s}%`);
+    if(filters.status!=null&&filters.status!=='')q=q.eq('asistencia',filters.status==='true');
+    const{data,error}=await q;setBtn('exportBtn',false,'<i class="ri-download-2-line"></i> Exportar CSV');
+    if(error||!data?.length){toast('No hay datos para exportar','error');return;}
+    const hdrs=['Nombre','Email','Teléfono','Acompañantes','Total personas','Estado','Mensaje','Fecha registro'];
+    const rows=data.map(r=>[`"${r.nombre||''}"`,`"${r.email||''}"`,`"${r.telefono||''}"`,r.acompanantes||1,parseInt(r.acompanantes)||1,`"${r.asistencia?'Confirmado':'Pendiente'}"`,`"${(r.mensaje||'').replace(/"/g,'""')}"`,`"${fmt(r.created_at)}"`]);
+    const csv='\uFEFF'+[hdrs.join(','),...rows.map(r=>r.join(','))].join('\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:`fiera_cumple_${new Date().toISOString().slice(0,10)}.csv`,style:'display:none'});
+    document.body.appendChild(a);a.click();document.body.removeChild(a);toast(`CSV exportado · ${data.length} registros`);
+  });
+  setInterval(loadStats,60000);
+  load();
+});
+</script>
+</body>
+</html>
